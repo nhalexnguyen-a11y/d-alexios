@@ -324,7 +324,7 @@ const D={
 'Thành viên':'Members','Tài khoản':'Account','Vai trò':'Role','Bạn':'You','Gỡ':'Remove','Thêm thành viên':'Add member','Tài khoản Alexios':'Alexios account','Thêm vào D-Alexios':'Add to D-Alexios','Mọi tài khoản Alexios đã là thành viên.':'Every Alexios account is already a member.','Chỉ Super Admin quản lý thành viên.':'Only a Super Admin manages members.',
 'Dùng chung tài khoản Alexios. Super Admin, CEO, Manager sửa và xoá mọi đơn; Sales sửa đơn mình phụ trách. Ai cũng xem được mọi đơn.':'Shares Alexios accounts. Super Admin, CEO and Manager edit and delete any order; Sales edit their own orders. Everyone can view every order.',
 'Đã lưu':'Saved','Đã gỡ thành viên':'Member removed','Đã thêm thành viên':'Member added','Đã đổi vai trò':'Role changed','Đã đổi người phụ trách':'Owner changed','Máy này đã có đơn giao hàng.':'This machine already has a delivery order.','Không tạo được mã đơn, hãy thử lại.':'Could not create an order number, please try again.',
-'Mục chính':'Main menu','Đổi giao diện sáng/tối':'Toggle light/dark','Người phụ trách':'Owner','Đăng xuất ':'Log out','Bước':'Step','D-Alexios, trang Tổng quan':'D-Alexios, Overview','Xóa':'Delete','Đăng nhập: dùng chung tài khoản Alexios':'Sign in with your Alexios account'
+'Mục chính':'Main menu','Đổi giao diện sáng/tối':'Toggle light/dark','Người phụ trách':'Owner','Đăng xuất ':'Log out','Bước':'Step','D-Alexios, trang Tổng quan':'D-Alexios, Overview','Xóa':'Delete','Xóa giấy tờ này':'Remove this document','Đăng nhập: dùng chung tài khoản Alexios':'Sign in with your Alexios account'
 };
 const STEPS_EN=s=>D[s]||s;
 const WD={'Chủ nhật':'Sunday','Thứ hai':'Monday','Thứ ba':'Tuesday','Thứ tư':'Wednesday','Thứ năm':'Thursday','Thứ sáu':'Friday','Thứ bảy':'Saturday'};
@@ -360,6 +360,7 @@ const R=[
 [/^Ngày mong muốn (.+) sau hạn giao theo HĐ \((.+)\)\.$/,(m,a,b)=>`Desired date ${a} is after the contract deadline (${b}).`],
 [/^Hình thức đang chọn \((.+)\) dự kiến về (.+), trễ hơn ngày mong muốn\.$/,(m,a,b)=>`The selected mode (${STEPS_EN(a)}) arrives around ${b}, later than the desired date.`],
 [/^ \((\d+) tháng kể từ ngày ký (.+)\)\.$/,(m,n,d)=>` (${pl(n,'month','months')} from signing on ${d}).`],[/^Hạn giao đang lưu: (.+)\. Điền số tháng để tính lại theo ngày ký\.$/,(m,d)=>`Saved deadline: ${d}. Enter the number of months to recalculate from the signing date.`],
+[/^Xóa (.+)$/,(m,s)=>`Remove ${D[s]||s}`],
 [/^Cộng bước này: (.+)$/,(m,a)=>`Step total: ${a}`],
 [/^Chi phí phát sinh\. $/,()=>'Incurred costs. '],[/^Bằng (.+) giá trị hợp đồng\.$/,(m,a)=>`${a} of contract value.`],
 [/^Tính trên (\d+)\/(\d+) đơn đã nhập chi phí\. Không gồm giá mua hãng\. Đơn chưa chốt có thể còn thiếu khoản\.$/,(m,a,b)=>`Based on ${a}/${b} orders with costs entered. Supplier price excluded. Unlocked orders may be missing items.`],
@@ -406,7 +407,7 @@ const modeStart=o=>{const e=o.steps.hdhang.etd;return e&&e>TODAY?e:TODAY};
 const PH=[{t:'Hợp đồng',r:[0,1,2]},{t:'Nhập hàng',r:[3,4]},{t:'Giao hàng',r:[5,6,7]},{t:'Nghiệm thu, VAT',r:[8,9,10],done:1}];
 const STEPS=[
  {k:'hdkh',sh:'HĐ khách',t:'Hợp đồng khách hàng',f:[['soHD','Số hợp đồng'],['ngayKy','Ngày ký','date'],['giaTri','Giá trị HĐ (chưa VAT, VND)','money'],['thanhToan','Điều khoản thanh toán','text','w'],['soThang','Thời hạn giao (số tháng)','int']],done:s=>s.ngayKy},
- {k:'giayto',sh:'Giấy tờ',t:'Giấy tờ đầu vào',f:[['ghiChu','Ghi chú','area']],docs:['Bảo lãnh thực hiện hợp đồng','Bảo lãnh tạm ứng','Đã nhận tiền tạm ứng','Thư ủy quyền của hãng (MAF)','Cam kết cung cấp CO/CQ'],done:(s,d,x)=>d.length&&d.every(Boolean)&&x.every(z=>z.ok)},
+ {k:'giayto',sh:'Giấy tờ',t:'Giấy tờ đầu vào',f:[['ghiChu','Ghi chú','area']],docs:['Bảo lãnh thực hiện hợp đồng','Bảo lãnh tạm ứng','Đã nhận tiền tạm ứng','Thư ủy quyền của hãng (MAF)','Cam kết cung cấp CO/CQ'],done:(s,d,x)=>x.length&&x.every(z=>z.ok)},
  {k:'hdhang',sh:'HĐ hãng',t:'Hợp đồng với hãng',f:[['soPO','Số PO / HĐ với hãng'],['ngayDat','Ngày đặt hàng','date'],['tienTe','Loại tiền','sel',['USD','EUR','GBP','CHF','JPY','INR']],['soTienNT','Giá trị theo ngoại tệ','num'],['tyGia','Tỷ giá quy đổi (VND)','money'],['incoterms','Incoterms','sel',['EXW','FCA','FOB','CIF','CIP','DAP']],['ttHang','Thanh toán cho hãng','text'],['etd','Ngày hãng giao hàng (ETD)','date']],done:s=>s.ngayDat},
  {k:'vanchuyen',sh:'Vận chuyển',t:'Vận chuyển',f:[['ngayMongMuon','Ngày mong muốn hàng về','date'],['hinhThuc','Hình thức vận chuyển','sel',['Đường hàng không','Đường biển','Chuyển phát nhanh','Đường bộ']],['forwarder','Forwarder'],['vanDon','Số vận đơn (B/L, AWB)'],['eta','Ngày hàng về dự kiến (ETA)','date'],['ngayVe','Ngày hàng về thực tế','date'],['thongQuan','Ngày thông quan','date']],docs:['Commercial invoice','Packing list','B/L hoặc AWB','CO','CQ','Tờ khai hải quan'],done:s=>s.thongQuan},
  {k:'kho',sh:'Hàng về',t:'Hàng về ở đâu',f:[['noiNhan','Nơi nhận hàng','sel',['Kho SatiCus HCM','Kho SatiCus Hà Nội','Kho forwarder','Giao thẳng đến khách']],['ngayNhap','Ngày nhập kho','date'],['kiemHang','Kiểm hàng','sel',['Chưa kiểm','Đủ, nguyên vẹn','Thiếu hoặc hư hỏng']],['ghiChu','Ghi chú','area']],done:s=>s.ngayNhap},
@@ -434,7 +435,8 @@ const docsOf=n=>Array(n).fill(false);
 const _d=new Date();const TODAY=`${_d.getFullYear()}-${String(_d.getMonth()+1).padStart(2,'0')}-${String(_d.getDate()).padStart(2,'0')}`;
 const staffName=id=>{const p=STAFF.find(x=>x.id===id);return p?(p.full_name||p.username):'—'};
 function norm(r){const o={id:r.id,code:r.code,customer:r.customer,machine:r.machine,brand:r.brand||'',owner_id:r.owner_id,machine_id:r.machine_id,src:r.src,steps:r.steps||{},docs:r.docs||{},xdocs:r.xdocs||{},costs:r.costs||{}};
- STEPS.forEach(s=>{if(!o.steps[s.k]||typeof o.steps[s.k]!=='object')o.steps[s.k]={};const n=(s.docs||[]).length,d=Array.isArray(o.docs[s.k])?o.docs[s.k]:[];o.docs[s.k]=Array.from({length:n},(_,i)=>!!d[i])});
+ if(!o.xdocs._v){STEPS.forEach(s=>{const d=Array.isArray(o.docs[s.k])?o.docs[s.k]:[];o.xdocs[s.k]=[...(s.docs||[]).map((t,i)=>({t,ok:!!d[i]})),...(Array.isArray(o.xdocs[s.k])?o.xdocs[s.k]:[])]});o.xdocs._v=2}
+ STEPS.forEach(s=>{if(!o.steps[s.k]||typeof o.steps[s.k]!=='object')o.steps[s.k]={};o.docs[s.k]=[];if(!Array.isArray(o.xdocs[s.k]))o.xdocs[s.k]=[]});
  Object.defineProperty(o,'owner',{get(){return staffName(o.owner_id)}});return o}
 const isLead=()=>!!ME&&LEAD.includes(ME.role);
 const canEdit=o=>isLead()||(!!ME&&o.owner_id===ME.id);
@@ -517,8 +519,8 @@ function stepPanel(o,i){const s=STEPS[i],v=o.steps[s.k],h=o.steps.hdkh;let extra
  const cl=s.k==='chiphi'?[]:COSTS.filter(c=>c.s===s.k);
  const cbox=cl.length?`<div class="cbox"><h2>Chi phí phát sinh ở bước này</h2><div class="form">${cl.map(c=>c.k==='giaMua'&&autoBuy(o)?`<label class="f">${esc(c.t)}<input readonly value="${vnd(autoBuy(o))}" tabindex="-1"><span class="hint">${(+v.soTienNT).toLocaleString('vi-VN')} ${esc(v.tienTe||'')} × ${(+v.tyGia).toLocaleString('vi-VN')}</span></label>`:`<label class="f">${esc(c.t)}<input data-c="${c.k}" inputmode="numeric" placeholder="0" value="${o.costs[c.k]?(+o.costs[c.k]).toLocaleString('vi-VN'):''}"></label>`).join('')}</div>
  <div class="ctot">${CNOTE[s.k]?`<span>${CNOTE[s.k]}</span>`:'<span></span>'}<b>Cộng bước này: ${vnd(stepCost(o,s.k))}</b></div></div>`:'';
- const X=xd(o,s.k);const d=s.k==='chiphi'?'':`${s.docs||X.length?'':'<h2 class="gt">Giấy tờ</h2>'}<div class="docs">${(s.docs||[]).map((x,j)=>`<label><input type="checkbox" data-d="${s.k}" data-j="${j}" ${o.docs[s.k][j]?'checked':''}>${esc(x)}</label>`).join('')}
- ${X.map((z,j)=>`<label class="xd"><input type="checkbox" data-x="${j}" ${z.ok?'checked':''}><span>${esc(z.t)}</span><button type="button" class="del" data-xdel="${j}" aria-label="Xóa ${esc(z.t)}">×</button></label>`).join('')}
+ const X=xd(o,s.k);const d=s.k==='chiphi'?'':`${X.length?'':'<h2 class="gt">Giấy tờ</h2>'}<div class="docs">
+ ${X.map((z,j)=>`<label class="xd"><input type="checkbox" data-x="${j}" ${z.ok?'checked':''}><span>${esc(z.t)}</span><button type="button" class="del" data-xdel="${j}" aria-label="Xóa ${esc(z.t)}" title="Xóa giấy tờ này">×</button></label>`).join('')}
  ${adding===s.k?`<form class="addf" id="ndf"><input id="ndt" placeholder="Tên giấy tờ" aria-label="Tên giấy tờ mới" maxlength="80"><button class="btn s">Thêm</button><button type="button" class="btn g s" data-a="cancel">Hủy</button></form>`:`<button type="button" class="add" data-a="adddoc" aria-label="Thêm giấy tờ"><b>+</b> Thêm giấy tờ</button>`}</div>`;
  return `<div class="eb">Bước ${i+1}/11</div><h2 class="t">${esc(s.t)}</h2>
  <p class="sub" style="margin-bottom:16px">${isDone(o,i)?'<span class="pill gr">Đã xong</span>':'<span class="pill">Chưa xong</span>'} ${docCount(o,s.k)[1]?` · ${docCount(o,s.k).join('/')} giấy tờ`:''}</p>
@@ -561,8 +563,8 @@ function render(){if(!ME||!loaded)return;const h=location.hash.slice(1)||'tong-q
  app.innerHTML=h.startsWith('d-')?vDetail(h.slice(2)):h==='don-hang'?vList():h==='chi-phi'?vCost():h==='thanh-vien'?vMembers():vOverview()}
 const curOrder=()=>{const h=location.hash.slice(1);return h.startsWith('d-')?DB.find(x=>x.id===h.slice(2)):null};
 async function newOrder(p){const pre='SC-'+TODAY.slice(2,4)+TODAY.slice(5,7)+'-';let n=DB.filter(o=>o.code.startsWith(pre)).map(o=>+o.code.slice(pre.length)||0).reduce((a,b)=>Math.max(a,b),0);
- const steps={},docs={};STEPS.forEach(s=>{steps[s.k]={};docs[s.k]=docsOf((s.docs||[]).length)});steps.hdkh.giaTri=p.value?String(Math.round(+p.value)):'';
- for(let k=0;k<5;k++){n++;const {data,error}=await sb.from('dlv_orders').insert({code:pre+String(n).padStart(2,'0'),customer:p.customer,machine:p.machine,brand:p.brand||'',machine_id:p.machine_id||null,src:p.src,owner_id:p.owner_id||ME.id,steps,docs}).select().single();
+ const steps={},docs={},xdocs={_v:2};STEPS.forEach(s=>{steps[s.k]={};docs[s.k]=[];xdocs[s.k]=(s.docs||[]).map(t=>({t,ok:false}))});steps.hdkh.giaTri=p.value?String(Math.round(+p.value)):'';
+ for(let k=0;k<5;k++){n++;const {data,error}=await sb.from('dlv_orders').insert({code:pre+String(n).padStart(2,'0'),customer:p.customer,machine:p.machine,brand:p.brand||'',machine_id:p.machine_id||null,src:p.src,owner_id:p.owner_id||ME.id,steps,docs,xdocs}).select().single();
   if(!error){const o=norm(data);DB.unshift(o);location.hash='d-'+o.id;toast('Đã tạo đơn '+o.code);return}
   if(error.code!=='23505'||/machine/.test(error.message)){toast(/machine/.test(error.message)?'Máy này đã có đơn giao hàng.':'Không tạo được đơn: '+error.message,true);return}}
  toast('Không tạo được mã đơn, hãy thử lại.',true)}
