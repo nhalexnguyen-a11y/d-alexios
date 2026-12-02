@@ -1,3 +1,4 @@
+-- ĐÃ CHẠY trên project xfgqtgzgptavhqjjklkh (02/12/2026).
 -- D-Alexios: theo dõi giao hàng. Dùng chung project Supabase và tài khoản với Alexios.
 -- Phân quyền riêng (dlv_members), không phụ thuộc profiles.role của Alexios.
 -- Vai trò: super_admin (quản lý thành viên), ceo, manager, sales.

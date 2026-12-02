@@ -4,7 +4,7 @@ App web theo dõi tiến độ giao hàng cho từng đơn của SatiCus: 11 bư
 
 - Giao diện: `index.html` tĩnh, chạy trên GitHub Pages, dùng được trên điện thoại và laptop. Giao diện theo Alexios Work Space.
 - Dữ liệu và đăng nhập: dùng chung Supabase project và tài khoản với Alexios (giống T-Alexios).
-- Bảng riêng: `dlv_orders`, `dlv_members` (`supabase/001_don_giao_hang.sql`).
+- Bảng riêng: `dlv_orders`, `dlv_members` (`supabase/001_don_giao_hang.sql`, đã chạy).
 - Nhập đơn từ Alexios: đọc các máy có trạng thái "Đã chốt" qua hàm `dlv_won_machines()`.
 
 ## 11 bước
