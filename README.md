@@ -17,7 +17,7 @@ Mỗi bước có thể thêm giấy tờ tự đặt tên và nhập chi phí p
 
 Phân quyền riêng của D-Alexios (`dlv_members`), không phụ thuộc vai trò trong Alexios. Tài khoản chưa được thêm vào `dlv_members` không vào được app.
 
-| | Super Admin | CEO | Manager | Sales |
+| | Super Admin | CEO, CTO/COO | Manager | Sales |
 |---|---|---|---|---|
 | Xem mọi đơn | ✓ | ✓ | ✓ | ✓ |
 | Tạo đơn | ✓ | ✓ | ✓ | ✓ |
